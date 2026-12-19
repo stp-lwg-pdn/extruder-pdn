@@ -133,10 +133,11 @@
 
 <div id="panelLihat" class="card" style="display:none;max-width:420px">
   <div class="row2">
-    <div class="field" style="margin:0"><label>Tanggal</label><input type="date" id="leTgl"></div>
-    <div class="field" style="margin:0"><label>Shift</label>
-      <select id="leShift"><option value="">Semua</option><option value="1">1</option><option value="2">2</option><option value="3">3</option></select>
-    </div>
+    <div class="field" style="margin:0"><label>Dari tanggal</label><input type="date" id="leDari"></div>
+    <div class="field" style="margin:0"><label>Sampai tanggal</label><input type="date" id="leSampai"></div>
+  </div>
+  <div class="field" style="margin-top:10px"><label>Shift</label>
+    <select id="leShift"><option value="">Semua</option><option value="1">1</option><option value="2">2</option><option value="3">3</option></select>
   </div>
   <button class="btn" style="margin-top:10px" onclick="leCari()">TAMPILKAN</button>
   <div id="leBox" style="margin-top:8px"></div>
@@ -298,7 +299,7 @@ function tabKitir(t){
   $('tabLihat').classList.toggle('on', lihat);
   $('tabEdit').classList.toggle('on', edit);
   $('tabHapus').classList.toggle('on', hapus);
-  if(lihat && !$('leTgl').value) $('leTgl').value=$('fTanggal').value;
+  if(lihat && !$('leDari').value){ $('leDari').value=$('fTanggal').value; $('leSampai').value=$('fTanggal').value; }
   if(edit && !$('edTgl').value) $('edTgl').value=$('fTanggal').value;
   if(hapus && !$('hpTgl').value) $('hpTgl').value=$('fTanggal').value;
 }
@@ -731,7 +732,7 @@ function leKelompok(items){
   return kr;
 }
 function leBuatTeks(tgl, shift, kr, grand, jumlah){
-  var t='📊 LAPORAN EXT\nTanggal: '+kitirFmtTanggal(tgl)+' | Shift: '+(shift||'Semua')+'\n';
+  var t='📊 LAPORAN EXT\nTanggal: '+tgl+' | Shift: '+(shift||'Semua')+'\n';
   Object.keys(kr).sort().forEach(function(n){
     var k=kr[n];
     t+='\nKR '+n+'\nTOTAL '+fmtN(k.total)+' kg\n'+k.count+' carsheet\n';
@@ -770,16 +771,17 @@ function leShareWa(){
   window.open('https://wa.me/?text='+encodeURIComponent(leRekap),'_blank');
 }
 function leCari(){
-  var tgl=$('leTgl').value, shift=$('leShift').value;
+  var dari=$('leDari').value, sampai=$('leSampai').value, shift=$('leShift').value;
   var box=$('leBox');
-  if(!tgl){ box.innerHTML='<div class="bad">Tanggal belum dipilih</div>'; return; }
+  if(!dari||!sampai){ box.innerHTML='<div class="bad">Tanggal dari dan sampai harus diisi</div>'; return; }
+  if(dari>sampai){ box.innerHTML='<div class="bad">Tanggal dari tidak boleh lebih besar dari sampai</div>'; return; }
   box.innerHTML='Memuat...';
-  apiGet({action:'extFilter', tgl:tgl, shift:shift}).then(function(res){
+  apiGet({action:'extFilter', dari:dari, sampai:sampai, shift:shift}).then(function(res){
     if(!res.ok){ box.innerHTML='<div class="bad">'+esc(res.error)+'</div>'; return; }
     if(!res.items.length){ box.innerHTML='Tidak ada data.'; return; }
     var kr=leKelompok(res.items), grand=0;
     res.items.forEach(function(it){ grand+=Number(it.berat)||0; });
-    leRekap=leBuatTeks(tgl, shift, kr, grand, res.items.length);
+    leRekap=leBuatTeks(dari+' s/d '+sampai, shift, kr, grand, res.items.length);
     box.innerHTML=leHtml(kr, grand, res.items.length)+
       '<button class="btn" style="background:#25D366" onclick="leShareWa()">Share WA</button>';
   }).catch(function(e){ box.innerHTML='<div class="bad">Gagal: '+esc(e.message)+'</div>'; });
