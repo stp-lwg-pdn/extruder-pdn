@@ -773,6 +773,9 @@ function leShareWa(){
 function leCari(){
   var dari=$('leDari').value, sampai=$('leSampai').value, shift=$('leShift').value;
   var box=$('leBox');
+  if(!$('leDari').value) $('leDari').value=hariIni();
+  if(!$('leSampai').value) $('leSampai').value=hariIni();
+  dari=$('leDari').value; sampai=$('leSampai').value;
   if(!dari||!sampai){ box.innerHTML='<div class="bad">Tanggal dari dan sampai harus diisi</div>'; return; }
   if(dari>sampai){ box.innerHTML='<div class="bad">Tanggal dari tidak boleh lebih besar dari sampai</div>'; return; }
   box.innerHTML='Memuat...';
@@ -1073,6 +1076,9 @@ function kitirPulihkan(){
   }catch(e){ kitirState=null; try{ localStorage.removeItem(KITIR_KEY); }catch(_){} }
 }
 kitirPulihkan();
+if(!$('leDari').value){ $('leDari').value=hariIni(); $('leSampai').value=hariIni(); }
+if(!$('edTgl').value) $('edTgl').value=hariIni();
+if(!$('hpTgl').value) $('hpTgl').value=hariIni();
 $('pin').focus();
 </script>
 <script src="https://cdn.jsdelivr.net/npm/jsbarcode@3.11.6/dist/JsBarcode.all.min.js"></script>
