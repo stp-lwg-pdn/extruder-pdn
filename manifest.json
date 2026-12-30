@@ -1,6 +1,6 @@
 {
-  "name": "Kitir Extruder",
-  "short_name": "Kitir Ext",
+  "name": "EXT Pandaan",
+  "short_name": "EXT Pandaan",
   "description": "Input data Extruder dan cetak kitir otomatis",
   "start_url": "./index.html",
   "scope": "./",
